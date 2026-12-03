@@ -189,7 +189,7 @@ def login(cfg: HookiiConfig, acct: HookiiAccount) -> None:
     body = {"email": cfg.email, "password": md5_upper(cfg.password)}
     try:
         r = requests.post(
-            url, json=body, headers=hookii_headers(token=""), timeout=15, verify=False
+            url, json=body, headers=hookii_headers(token=""), timeout=15
         )
     except requests.RequestException as err:
         raise HookiiAuthError(f"login transport error: {err}") from err
@@ -229,7 +229,7 @@ def _post(cfg: HookiiConfig, acct: HookiiAccount, path: str, body: dict) -> dict
     for attempt in (1, 2):
         try:
             r = requests.post(
-                url, json=body, headers=hookii_headers(acct.jwt), timeout=20, verify=False
+                url, json=body, headers=hookii_headers(acct.jwt), timeout=20
             )
         except (requests.Timeout, requests.ConnectionError) as err:
             # The Hookii cloud regularly stalls for a few seconds (it also answers
@@ -326,7 +326,7 @@ def _capture_snapshot(cfg: HookiiConfig, acct: HookiiAccount, serial: str, model
     if not file_url:
         return None
     try:
-        r = requests.get(file_url, headers=hookii_headers(acct.jwt), timeout=20, verify=False)
+        r = requests.get(file_url, headers=hookii_headers(acct.jwt), timeout=20)
         return r.content if r.status_code == 200 else None
     except requests.RequestException:
         _LOGGER.exception("[%s] snapshot download failed", acct.label)
@@ -343,7 +343,7 @@ def _cmd_recover_alarm(cfg: HookiiConfig, acct: HookiiAccount, serial: str, mode
         for attempt in (1, 2):
             try:
                 r = requests.post(url, json={**body_base, "reqOprType": opr},
-                                  headers=hookii_headers(acct.jwt), timeout=20, verify=False)
+                                  headers=hookii_headers(acct.jwt), timeout=20)
             except requests.RequestException:
                 return None, {}
             if r.status_code == 401 and attempt == 1:
